@@ -1,0 +1,1 @@
+﻿{"dependencies": [{"name": "peewee", "version": "4.5.3", "vulns": []}, {"name": "pymysql", "version": "1.2.3", "vulns": []}, {"name": "python-decouple", "version": "3.8", "vulns": []}, {"name": "bcrypt", "version": "5.0.0", "vulns": []}, {"name": "prettytable", "version": "3.18.0", "vulns": []}, {"name": "wcwidth", "version": "0.9.6", "vulns": []}], "fixes": []}

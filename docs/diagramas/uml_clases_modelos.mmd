@@ -1,0 +1,76 @@
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Segoe UI, Arial, sans-serif", "fontSize": "15px", "lineColor": "#44546a", "classBorderColor": "#2f5d8a", "classTextColor": "#102a43"}, "class": {"hideEmptyMembersBox": false}}}%%
+classDiagram
+    direction TB
+
+    class BaseModel {
+    }
+
+    class Usuario {
+        +id : int
+        +nombre : str
+        +correo : str
+        +password_hash : str
+        +rol : str
+        +fecha_registro : datetime
+        +es_admin() bool
+    }
+
+    class Destino {
+        +id : int
+        +nombre : str
+        +pais : str
+        +descripcion : str
+        +costo_base : Decimal
+        +activo : bool
+    }
+
+    class Paquete {
+        +id : int
+        +nombre : str
+        +fecha_inicio : date
+        +fecha_fin : date
+        +cupos : int
+        +costo_total : Decimal
+        +tiene_cupos() bool
+    }
+
+    class Reserva {
+        +id : int
+        +usuario_id : int
+        +paquete_id : int
+        +fecha_reserva : datetime
+        +estado : str
+        +esta_activa() bool
+    }
+
+    class PaqueteDestino {
+        +paquete_id : int
+        +destino_id : int
+    }
+
+    class IntentoFallido {
+        +correo : str
+        +fallos : int
+        +bloqueado_hasta : datetime
+    }
+
+    class SesionUsuario {
+        +id : int
+        +nombre : str
+        +correo : str
+        +rol : str
+        +es_admin : bool
+    }
+
+    BaseModel <|-- Usuario
+    BaseModel <|-- Destino
+    BaseModel <|-- Paquete
+    BaseModel <|-- Reserva
+    BaseModel <|-- PaqueteDestino
+    BaseModel <|-- IntentoFallido
+
+    Usuario "1" --> "0..*" Reserva : realiza
+    Paquete "1" --> "0..*" Reserva : recibe
+    Paquete "1" --> "0..*" PaqueteDestino : contiene
+    Destino "1" --> "0..*" PaqueteDestino : integra
+    SesionUsuario ..> Usuario : datos públicos sin hash

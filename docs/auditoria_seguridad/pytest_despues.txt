@@ -1,0 +1,13 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.2.0, pluggy-1.7.0
+rootdir: C:\AgentesIA\viajes_aventura
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.15.1, platformdirs-4.14.8
+collected 41 items
+
+tests\test_integracion_bd.py .....                                       [ 12%]
+tests\test_servicio_usuario.py ....................                      [ 60%]
+tests\test_validaciones.py ................                              [100%]
+
+============================= 41 passed in 12.70s =============================

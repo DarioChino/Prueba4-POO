@@ -1,0 +1,11 @@
+Línea base (código anterior a las correcciones del 16-12-2026)
+Comando: python -m bandit -r app.py auxiliares datos negocio presentacion scripts -f txt
+
+Test results:
+	No issues identified.
+
+Code scanned:
+	Total lines of code: 1577
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
+	Total issues (by severity): Undefined 0, Low 0, Medium 0, High 0

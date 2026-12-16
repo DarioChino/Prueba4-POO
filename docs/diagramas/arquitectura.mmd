@@ -1,0 +1,63 @@
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Segoe UI, Arial, sans-serif", "fontSize": "15px", "lineColor": "#44546a"}, "flowchart": {"nodeSpacing": 22, "rankSpacing": 40, "curve": "basis"}}}%%
+flowchart TB
+    APP["app.py<br/>punto de entrada: crea repositorios y servicios,<br/>captura Ctrl+C y cierra la conexión"]
+
+    subgraph P["Capa de presentación"]
+        direction LR
+        M["MenuConsola<br/>menús, tablas y mensajes"]
+    end
+
+    subgraph N["Capa de negocio"]
+        direction LR
+        SU["ServicioUsuario<br/>registro, bcrypt, bloqueo persistente"]
+        SD["ServicioDestino<br/>CRUD y validaciones"]
+        SP["ServicioPaquete<br/>CRUD y costo total"]
+        SR["ServicioReserva<br/>reservas y cancelaciones"]
+        SES["SesionUsuario<br/>datos sin hash"]
+    end
+
+    subgraph D["Capa de datos"]
+        direction LR
+        RU["RepositorioUsuario"]
+        RI["RepositorioIntentoFallido"]
+        RD["RepositorioDestino"]
+        RP["RepositorioPaquete"]
+        RR["RepositorioReserva"]
+        MOD["Modelos Peewee<br/>BaseModel y 6 tablas"]
+    end
+
+    DB[("MySQL 9.1<br/>viajes_aventura<br/>usuario viajes_app<br/>(solo DML)")]
+
+    APP --> M
+    M --> SU
+    M --> SD
+    M --> SP
+    M --> SR
+    SU --> RU
+    SU --> RI
+    SD --> RD
+    SD --> RP
+    SP --> RP
+    SP --> RD
+    SR --> RR
+    SR --> RP
+    RU --> MOD
+    RI --> MOD
+    RD --> MOD
+    RP --> MOD
+    RR --> MOD
+    MOD --> DB
+
+    classDef entrada fill:#f3f4f6,stroke:#4b5563,color:#111827;
+    classDef capaPres fill:#fdf6e3,stroke:#b7791f,color:#3d2a00;
+    classDef capaNeg fill:#e8f1fb,stroke:#2f5d8a,color:#102a43;
+    classDef capaDatos fill:#eaf6ee,stroke:#3f7d54,color:#123322;
+    classDef bd fill:#ede9fe,stroke:#5b4bb7,color:#241b5e;
+    class APP entrada;
+    class M capaPres;
+    class SU,SD,SP,SR,SES capaNeg;
+    class RU,RI,RD,RP,RR,MOD capaDatos;
+    class DB bd;
+    style P fill:#fffdf7,stroke:#b7791f,stroke-width:2px,color:#3d2a00
+    style N fill:#f5f9fe,stroke:#2f5d8a,stroke-width:2px,color:#102a43
+    style D fill:#f6fbf7,stroke:#3f7d54,stroke-width:2px,color:#123322

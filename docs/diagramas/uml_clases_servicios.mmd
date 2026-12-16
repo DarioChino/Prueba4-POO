@@ -1,0 +1,155 @@
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Segoe UI, Arial, sans-serif", "fontSize": "15px", "lineColor": "#44546a", "classBorderColor": "#2f5d8a", "classTextColor": "#102a43"}, "class": {"hideEmptyMembersBox": false}}}%%
+classDiagram
+    direction TB
+
+    class MenuConsola {
+        -servicio_usuario : ServicioUsuario
+        -servicio_destino : ServicioDestino
+        -servicio_paquete : ServicioPaquete
+        -servicio_reserva : ServicioReserva
+        +cargar_menu()
+    }
+
+    class ServicioBase {
+        #_exigir_admin(sesion)
+    }
+
+    class ServicioUsuario {
+        -repositorio_usuario : RepositorioUsuario
+        -repositorio_intento : RepositorioIntentoFallido
+        -reloj : Callable
+        #_obtener_hash_ficticio() bytes
+        #_coincide_password(clave, hash) bool
+        #_esta_bloqueado(correo) bool
+        #_registrar_fallo(correo)
+        +validar_nombre(nombre) str
+        +registrar_usuario(nombre, correo, clave)
+        +iniciar_sesion(correo, clave)
+    }
+
+    class ServicioDestino {
+        -repositorio_destino : RepositorioDestino
+        -repositorio_paquete : RepositorioPaquete
+        #_validar_destino(nombre, pais, desc, costo)
+        +crear_destino(sesion, nombre, pais, desc, costo, activo)
+        +modificar_destino(sesion, id, nombre, pais, desc, costo, activo)
+        +eliminar_destino(sesion, id_destino)
+        +listar_destinos(sesion) list~Destino~
+        +obtener_destino(sesion, id_destino) Destino
+    }
+
+    class ServicioPaquete {
+        -repositorio_paquete : RepositorioPaquete
+        -repositorio_destino : RepositorioDestino
+        #_validar_datos_paquete(nombre, fechas, cupos) str
+        #_validar_destinos(destinos_ids) list~Destino~
+        #_calcular_costo_total(destinos) Decimal
+        +crear_paquete(sesion, nombre, fechas, cupos, ids)
+        +modificar_paquete(sesion, id, nombre, fechas, cupos, ids)
+        +recalcular_costo(sesion, id_paquete) Paquete
+        +eliminar_paquete(sesion, id_paquete)
+        +listar_paquetes(sesion) list~Paquete~
+        +listar_paquetes_con_destinos(sesion) list~tuple~
+        +obtener_paquete(sesion, id_paquete) Paquete
+    }
+
+    class ServicioReserva {
+        -repositorio_reserva : RepositorioReserva
+        -repositorio_paquete : RepositorioPaquete
+        +reservar_paquete(sesion, paquete_id) Reserva
+        +cancelar_reserva(sesion, reserva_id) Reserva
+        +historial_reservas(sesion, usuario_id) list~Reserva~
+    }
+
+    class SesionUsuario {
+        +id : int
+        +nombre : str
+        +correo : str
+        +rol : str
+        +es_admin : bool
+    }
+
+    class RepositorioBase {
+        <<abstract>>
+        +obtener(id_entidad)* T
+        +listar()* list~T~
+        +eliminar(id_entidad)* bool
+    }
+
+    class RepositorioUsuario {
+        +crear_usuario(nombre, correo, hash, rol) Usuario
+        +obtener(id_entidad) Usuario
+        +obtener_por_correo(correo) Usuario
+        +listar() list~Usuario~
+        +eliminar(id_entidad) bool
+    }
+
+    class RepositorioIntentoFallido {
+        +obtener(correo) IntentoFallido
+        +guardar_fallo(correo, fallos, bloqueado_hasta)
+        +reiniciar(correo)
+    }
+
+    class RepositorioDestino {
+        +crear_destino(nombre, pais, desc, costo, activo)
+        +obtener(id_entidad) Destino
+        +listar() list~Destino~
+        +listar_activos() list~Destino~
+        +actualizar_destino(id, nombre, pais, desc, costo, activo)
+        +eliminar(id_entidad) bool
+    }
+
+    class RepositorioPaquete {
+        +crear_paquete(nombre, fechas, cupos, costo, ids)
+        +obtener(id_entidad) Paquete
+        +obtener_con_destinos(id_paquete) tuple
+        +listar() list~Paquete~
+        +listar_con_cupos() list~Paquete~
+        +listar_nombres_destinos(paquetes_ids) dict
+        +recalcular_costos_por_destino(id_destino) int
+        +actualizar_paquete(id, nombre, fechas, cupos, costo, ids)
+        +actualizar_costo_total(id_paquete, costo_total) Paquete
+        +eliminar(id_entidad) bool
+        +obtener_para_actualizar(id_paquete) Paquete
+        +ajustar_cupos(id_paquete, cantidad) bool
+    }
+
+    class RepositorioReserva {
+        +crear_reserva(usuario_id, paquete_id, estado) Reserva
+        +obtener(id_entidad) Reserva
+        +listar() list~Reserva~
+        +listar_por_usuario(usuario_id) list~Reserva~
+        +eliminar(id_entidad) bool
+        +obtener_para_actualizar(id_reserva) Reserva
+        +obtener_activa(usuario_id, paquete_id) Reserva
+        +actualizar_estado(id_reserva, estado) Reserva
+    }
+
+    ServicioBase <|-- ServicioUsuario
+    ServicioBase <|-- ServicioDestino
+    ServicioBase <|-- ServicioPaquete
+    ServicioBase <|-- ServicioReserva
+
+    RepositorioBase <|-- RepositorioUsuario
+    RepositorioBase <|-- RepositorioDestino
+    RepositorioBase <|-- RepositorioPaquete
+    RepositorioBase <|-- RepositorioReserva
+
+    MenuConsola --> ServicioUsuario : usa
+    MenuConsola --> ServicioDestino : usa
+    MenuConsola --> ServicioPaquete : usa
+    MenuConsola --> ServicioReserva : usa
+
+    ServicioUsuario --> RepositorioUsuario : usa
+    ServicioUsuario --> RepositorioIntentoFallido : usa
+    ServicioDestino --> RepositorioDestino : usa
+    ServicioDestino --> RepositorioPaquete : usa
+    ServicioPaquete --> RepositorioPaquete : usa
+    ServicioPaquete --> RepositorioDestino : usa
+    ServicioReserva --> RepositorioReserva : usa
+    ServicioReserva --> RepositorioPaquete : usa
+
+    ServicioUsuario ..> SesionUsuario : crea
+    ServicioDestino ..> SesionUsuario : recibe
+    ServicioPaquete ..> SesionUsuario : recibe
+    ServicioReserva ..> SesionUsuario : recibe

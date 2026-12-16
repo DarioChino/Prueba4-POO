@@ -1,0 +1,4 @@
+Línea base (requirements.txt anterior a las correcciones del 16-12-2026)
+Comando: python -m pip-audit -r requirements.txt
+
+No known vulnerabilities found
